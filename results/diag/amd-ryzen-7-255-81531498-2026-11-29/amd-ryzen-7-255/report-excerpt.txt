@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT-0
+# Trimmed report excerpt for amd-ryzen-7-255, quiet 3-round host bench of
+# rind 81531498 on 2026-11-29, RIND_PINNED_CPUS=3,11, no --cpus / --record-busy /
+# --skip-build-cost. Local paths from the original logs were omitted; the gaps
+# line is verbatim from `cargo xtask report --rind <rind> --dir <run-dir>`
+# (and matches the original `cargo xtask bench` report step and
+# `admin/bench-report` gaps_of() with SLOWER=1.1).
+
+The three raw rounds were all `status: ok`. The report step then stopped at
+the 10% gap gate, so there is no published schema-1 <host>.json.
+
+  gaps over 10% without a decision: aes128-gcm/{lib}/1350B (1.14x verified-garbage), aes256-gcm-open/{lib}/32B (1.16x verified-garbage), rsa2048-pkcs1-sha256-verify/{lib} (1.12x verified-garbage), sha1/{lib}/64B (1.29x rustcrypto)
+bench-rc=1
+cargo verify on the run directory:
+MISMATCH run: raw/run-*.json but no schema-1 <host>.json to check them against
+MISMATCH run: no host runs, board runs, summary, ab-v1 JSON, or aggregated table
+2 mismatches
+verify-rc=1
