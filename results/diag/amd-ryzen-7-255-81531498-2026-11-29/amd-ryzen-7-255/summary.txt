@@ -1,0 +1,138 @@
+- `amd-ryzen-7-255`: AMD Ryzen 7 255 w/ Radeon 780M Graphics, Oracle Linux Server 10.1 (Linux 6.12.0-202.76.4.2.el10uek.x86_64), rustc 1.98.1 (48a229cea 2026-09-01)
+
+Each cell is rind's time, then that over the fastest other library's, and which library that is.
+
+| operation | amd-ryzen-7-255 |
+|---|---|
+| rustls-full-handshake-group/x25519mlkem768 | 142.37 µs, 0.61× graviola |
+| rustls-full-handshake-group/x25519 | 118.78 µs, 0.57× graviola |
+| rustls-full-handshake-group/secp256r1 | 145.99 µs, 0.59× graviola |
+| rustls-full-handshake-key/ed25519 | 103.44 µs, 0.63× graviola |
+| rustls-full-handshake-key/rsa-2048 | 239.54 µs, 0.69× aws-lc-rs |
+| rustls-resumed-handshake/x25519 | 48.97 µs, 0.66× graviola |
+| rustls-full-handshake-threads/x25519 | 13.97 µs, 0.48× graviola |
+| rustls-resumed-handshake-threads/x25519 | 6.58 µs, 0.67× graviola |
+| rustls-bulk/aes128-gcm | 201.17 µs, 0.88× aws-lc-rs |
+| rustls-bulk/aes256-gcm | 222.27 µs, 0.89× aws-lc-rs |
+| rustls-bulk/chacha20poly1305 | 571.12 µs, 0.99× openssl |
+| rustls-records/aes128-gcm/64B | 249 ns, 0.80× ring |
+| rustls-records/aes128-gcm/256B | 307 ns, 0.88× ring |
+| rustls-records/aes128-gcm/1KB | 493 ns, 0.96× ring |
+| rustls-records/chacha20poly1305/64B | 422 ns, 1.00× ring |
+| rustls-records/chacha20poly1305/256B | 524 ns, 0.98× ring |
+| rustls-records/chacha20poly1305/1KB | 1.15 µs, 1.08× ring |
+| aes128-gcm/32B | 36 ns, 0.78× verified-garbage |
+| aes128-gcm/1350B | 159 ns, 1.14× verified-garbage |
+| aes128-gcm/16KB | 981 ns, 1.07× verified-garbage |
+| aes128-gcm-open/32B | 36 ns, 0.90× verified-garbage |
+| aes128-gcm-open/1350B | 140 ns, 0.89× verified-garbage |
+| aes128-gcm-open/16KB | 1.10 µs, 1.07× verified-garbage |
+| aes256-gcm/32B | 44 ns, 0.88× verified-garbage |
+| aes256-gcm/1350B | 167 ns, 1.08× verified-garbage |
+| aes256-gcm/16KB | 1.13 µs, 1.05× verified-garbage |
+| aes256-gcm-open/32B | 51 ns, 1.16× verified-garbage |
+| aes256-gcm-open/1350B | 157 ns, 0.90× verified-garbage |
+| aes256-gcm-open/16KB | 1.25 µs, 1.05× verified-garbage |
+| chacha20poly1305/32B | 122 ns, 0.97× aws-lc-rs |
+| chacha20poly1305/1350B | 518 ns, 1.07× verified-garbage |
+| chacha20poly1305/16KB | 3.75 µs, 1.05× openssl |
+| xchacha20poly1305/32B | 228 ns, 0.90× aws-lc-rs |
+| xchacha20poly1305/1350B | 632 ns, 0.95× aws-lc-rs |
+| xchacha20poly1305/16KB | 3.90 µs, 0.82× aws-lc-rs |
+| quic-header-protection/aes128 | 4 ns, 0.62× aws-lc-rs |
+| quic-header-protection/aes256 | 4 ns, 0.54× verified-garbage |
+| quic-header-protection/chacha20 | 75 ns, 0.94× ring |
+| x25519-ecdh | 12.92 µs, 1.00× verified-garbage |
+| p256-ecdh | 25.38 µs, 1.00× verified-garbage |
+| ed25519-sign | 3.84 µs, 0.98× verified-garbage |
+| ed25519-verify | 13.49 µs, 1.00× verified-garbage |
+| p256-ecdsa-sign | 8.69 µs, 1.07× verified-garbage |
+| p256-ecdsa-verify | 19.27 µs, 1.01× verified-garbage |
+| sha256/64B | 49 ns, 0.76× graviola |
+| sha256/1350B | 582 ns, 0.97× rustcrypto |
+| sha256/16KB | 6.77 µs, 1.00× verified-garbage |
+| sha512/64B | 134 ns, 0.87× verified-garbage |
+| sha512/1350B | 1.23 µs, 0.91× verified-garbage |
+| sha512/16KB | 14.08 µs, 0.98× openssl |
+| sha3-256/64B | 243 ns, 1.07× verified-garbage |
+| sha3-256/1350B | 2.09 µs, 0.98× aws-lc-rs |
+| sha3-256/16KB | 24.77 µs, 1.01× openssl |
+| sha3-512/64B | 231 ns, 1.01× verified-garbage |
+| sha3-512/1350B | 3.92 µs, 0.99× aws-lc-rs |
+| sha3-512/16KB | 46.44 µs, 1.03× openssl |
+| sha1/64B | 66 ns, 1.29× rustcrypto |
+| sha1/1350B | 566 ns, 1.02× rustcrypto |
+| sha1/16KB | 6.40 µs, 1.01× rustcrypto |
+| md5/64B | 139 ns, 0.96× aws-lc-rs |
+| md5/1350B | 1.32 µs, 1.00× aws-lc-rs |
+| md5/16KB | 15.27 µs, 1.01× aws-lc-rs |
+| hmac-sha256/64B | 131 ns, 0.78× verified-garbage |
+| hmac-sha256/1350B | 658 ns, 0.94× verified-garbage |
+| hkdf-sha256/extract-expand | 268 ns, 0.92× verified-garbage |
+| hkdf-sha256/expand | 87 ns, 0.80× rustcrypto |
+| rsa2048-pkcs1-sha256-sign | 163.92 µs, 1.01× verified-garbage |
+| rsa2048-pkcs1-sha256-verify | 6.87 µs, 1.12× verified-garbage |
+| rsa2048-pss-sha256-sign | 164.11 µs, 1.00× verified-garbage |
+| rsa2048-pss-sha256-verify | 7.26 µs, 1.10× verified-garbage |
+| mlkem768-keygen | 5.29 µs, 1.04× verified-garbage |
+| mlkem768-encaps | 4.44 µs, 1.01× verified-garbage |
+| mlkem768-decaps | 4.88 µs, 1.02× verified-garbage |
+| mlkem1024-keygen | 9.20 µs, 0.62× aws-lc-rs |
+| mlkem1024-encaps | 9.04 µs, 0.58× aws-lc-rs |
+| mlkem1024-decaps | 6.85 µs, 0.39× aws-lc-rs |
+| mlkem512-keygen | 4.77 µs, 0.81× aws-lc-rs |
+| mlkem512-encaps | 5.09 µs, 0.80× aws-lc-rs |
+| mlkem512-decaps | 4.27 µs, 0.56× aws-lc-rs |
+| mldsa65-keygen | 20.84 µs, 0.64× aws-lc-rs |
+| mldsa65-sign | 41.13 µs, 0.58× verified-garbage |
+| mldsa65-verify | 5.28 µs, 0.27× verified-garbage |
+| mldsa65-load-verify | 18.59 µs, 0.65× aws-lc-rs |
+| p384-ecdh | 119.22 µs, 0.98× verified-garbage |
+| p384-ecdsa-sign | 24.12 µs, 1.08× verified-garbage |
+| p384-ecdsa-verify | 107.60 µs, 1.00× verified-garbage |
+| p521-ecdh | 216.20 µs, 0.99× verified-garbage |
+| p521-ecdsa-sign | 54.21 µs, 0.96× verified-garbage |
+| p521-ecdsa-verify | 186.92 µs, 0.91× verified-garbage |
+| hpke-x25519-setup-sender | 14.29 µs, 0.53× aws-lc-rs |
+| hpke-x25519-setup-recipient | 10.77 µs, 0.41× aws-lc-rs |
+| hpke-x25519-aes128-gcm-seal/1350B | 174 ns, 0.49× aws-lc-rs |
+| hpke-x25519-aes128-gcm-open/1350B | 219 ns, 0.55× aws-lc-rs |
+| blind-rsa2048-blind | 49.05 µs, 0.15× rustcrypto |
+| blind-rsa2048-sign | 163.80 µs, 0.10× rustcrypto |
+| blind-rsa2048-finalize | 7.02 µs, 0.13× rustcrypto |
+| blind-rsa2048-verify | 6.55 µs, 0.14× rustcrypto |
+| oprf-ristretto255-blind | 37.24 µs, 1.04× rustcrypto |
+| oprf-ristretto255-evaluate | 27.59 µs, 1.02× rustcrypto |
+| oprf-ristretto255-finalize | 29.03 µs, 0.67× rustcrypto |
+| voprf-p384-blind | 127.78 µs, 0.18× rustcrypto |
+| voprf-p384-evaluate | 443.52 µs, 0.14× rustcrypto |
+| voprf-p384-finalize | 640.17 µs, 0.15× rustcrypto |
+| vrf-edwards25519-prove | 76.61 µs, 0.73× rustcrypto |
+| vrf-edwards25519-verify | 97.28 µs, 0.95× rustcrypto |
+| vrf-p256-prove | 81.88 µs, 0.17× rustcrypto |
+| vrf-p256-verify | 112.73 µs, 0.18× rustcrypto |
+| spake2plus-p256-prover-start | 39.29 µs, 0.10× rustcrypto |
+| spake2plus-p256-verifier-start | 137.40 µs, 0.14× rustcrypto |
+| spake2plus-p256-prover-finish | 97.39 µs, 0.17× rustcrypto |
+| spake2plus-p256-verifier-finish | 49 ns, 0.43× rustcrypto |
+| argon2id-16MiB-t1-p1 | 2.76 ms, 0.72× rustcrypto |
+| argon2id-64MiB-t3-p4 | 50.72 ms, 0.78× rustcrypto |
+| slhdsa-sha2-128s-keygen | 8.33 ms, 0.37× rustcrypto |
+| slhdsa-sha2-128s-sign | 61.13 ms, 0.35× rustcrypto |
+| slhdsa-sha2-128s-verify | 72.66 µs, 0.43× rustcrypto |
+| slhdsa-sha2-128f-keygen | 126.67 µs, 0.36× rustcrypto |
+| slhdsa-sha2-128f-sign | 3.00 ms, 0.37× rustcrypto |
+| slhdsa-sha2-128f-verify | 198.33 µs, 0.38× rustcrypto |
+| slhdsa-shake-128f-keygen | 419.44 µs, 0.37× openssl |
+| slhdsa-shake-128f-sign | 9.88 ms, 0.38× openssl |
+| slhdsa-shake-128f-verify | 704.85 µs, 0.45× openssl |
+| dit-per-call/aes128-gcm/32B | - |
+| dit-per-call/aes128-gcm/1350B | - |
+| dit-per-call/chacha20poly1305/32B | - |
+| dit-per-call/chacha20poly1305/1350B | - |
+| dit-per-call/x25519-ecdh | - |
+| dit-per-call/ed25519-sign | - |
+| dit-per-call/ed25519-verify | - |
+| dit-per-call/p256-ecdsa-sign | - |
+| dit-per-call/p256-ecdsa-verify | - |
+| dit-per-call/rustls-records/aes128-gcm/64B | - |
