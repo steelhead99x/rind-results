@@ -36,6 +36,6 @@ rind's blind, by share of cycles: variable-base multiplication 61% (about 22.7 �
 | inversion mod n | 8.2%, 1.97 µs | 8.1%, 1.81 µs |
 | inversion mod p | 7.3%, 1.76 µs | 8.1%, 1.80 µs |
 
-rind's 31 compressions: 14 key setups for 7 HMACs, each keyed afresh, 15 HMAC finishes and 2 message blocks. Of the 7 HMACs, 2 are SP 800-90A's update at the end of `generate`, which a signer that draws one nonce never uses. verified-garbage runs RFC 6979's 5 HMACs.
+rind's 31 compressions: 1 hashes the 6-byte message, and the nonce takes 30, 14 of them key setups for 7 HMACs, each keyed afresh, and 16 the HMACs' message and outer blocks. Of the 7 HMACs, 2 are SP 800-90A's update at the end of `generate`, which a signer that draws one nonce never uses. verified-garbage runs RFC 6979's 5 HMACs.
 
 No number was edited.
