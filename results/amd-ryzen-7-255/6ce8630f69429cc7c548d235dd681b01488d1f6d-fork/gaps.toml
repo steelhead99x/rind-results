@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT-0
+# The decision on every gap on the amd-ryzen-7-255 host: each report
+# operation where another library (OpenSSL included) beats rind by more than
+# 10%, in rind's benchmarks/gaps.toml format, with the library in each row. `cargo xtask host-report`
+# refuses a gap without an entry and an entry that covers no gap.
+#
+# These are the entries rind's gaps.toml keeps for this host after the
+# refresh at 6ce8630f: sha1/64B and p384-ecdsa-sign are under 1.1x.
+
+[[gap]]
+operations = ["oprf-ristretto255-blind/*"]
+on = ["amd-ryzen-7-255"]
+quest = "/quest/m2/speed/amd-ryzen-7-255-oprf-blind.md"
