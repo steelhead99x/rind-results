@@ -1,0 +1,132 @@
+diff --git a/rind/src/high/digest.rs b/rind/src/high/digest.rs
+index dff543055..aef1d8100 100644
+--- a/rind/src/high/digest.rs
++++ b/rind/src/high/digest.rs
+@@ -788,10 +788,12 @@ mod tests {
+     #[test]
+     fn layout() {
+         assert_eq!(align_of::<Context>(), 16);
+-        for algorithm in [&SHA256, &SHA384, &SHA512, &SHA512_256] {
++        for algorithm in [&MD5, &SHA1, &SHA256, &SHA384, &SHA512, &SHA512_256] {
+             let mut ctx = Context::new(algorithm);
+             ctx.update(&[]);
+             let context: *const u8 = match &ctx.0.state {
++                State::Md5(hashing) => core::ptr::from_ref(&hashing.context).cast(),
++                State::Sha1(hashing) => core::ptr::from_ref(&hashing.context).cast(),
+                 State::Sha256(hashing) => core::ptr::from_ref(&hashing.context).cast(),
+                 State::Sha384(hashing) => core::ptr::from_ref(&hashing.context).cast(),
+                 State::Sha512(hashing) => core::ptr::from_ref(&hashing.context).cast(),
+diff --git a/rind/src/high/hmac.rs b/rind/src/high/hmac.rs
+index 430c707aa..e04728010 100644
+--- a/rind/src/high/hmac.rs
++++ b/rind/src/high/hmac.rs
+@@ -667,13 +667,13 @@ mod tests {
+     #[test]
+     fn layout() {
+         assert_eq!(align_of::<Context>(), 64);
+-        for algorithm in [&HMAC_SHA256, &HMAC_SHA384, &HMAC_SHA512] {
++        for algorithm in [&HMAC_SHA1, &HMAC_SHA256, &HMAC_SHA384, &HMAC_SHA512] {
+             let ctx = Context::with_key(&Key::new(algorithm, b"key"));
+             let inner: *const u8 = match &ctx.0.0 {
++                Tagged::Sha1(tagging) => core::ptr::from_ref(&tagging.hmac.inner).cast(),
+                 Tagged::Sha256(tagging) => core::ptr::from_ref(&tagging.hmac.inner).cast(),
+                 Tagged::Sha384(tagging) => core::ptr::from_ref(&tagging.hmac.inner).cast(),
+                 Tagged::Sha512(tagging) => core::ptr::from_ref(&tagging.hmac.inner).cast(),
+-                Tagged::Sha1(_) => unreachable!(),
+             };
+             assert_eq!(
+                 (inner as usize - core::ptr::from_ref(&ctx) as usize) % 16,
+diff --git a/rind/src/mid/md5.rs b/rind/src/mid/md5.rs
+index c015eb7bf..c0cef3db5 100644
+--- a/rind/src/mid/md5.rs
++++ b/rind/src/mid/md5.rs
+@@ -9,7 +9,9 @@
+ use crate::low::{Blockwise, Entry, UpdateBlocks, md5_compress_blocks, pad, split_tail};
+ 
+ /// MD5's chaining value after a whole number of blocks.
++// `h` first: see `Md5Context`.
+ #[derive(Clone, Copy)]
++#[repr(C)]
+ pub(crate) struct Md5State {
+     h: [u32; 4],
+     // u64 so 32-bit targets can hash past 4 GiB; only its low 58 bits count.
+@@ -65,7 +67,10 @@ impl UpdateBlocks for Md5State {
+ }
+ 
+ /// A context for incremental computation of MD5.
++// In this order for the reason `Sha256Context` is: `h` and the buffer lie on
++// 16-byte boundaries.
+ #[derive(Clone, Copy)]
++#[repr(C)]
+ pub(crate) struct Md5Context {
+     state: Md5State,
+     blockwise: Blockwise<{ Self::BLOCK_SZ }>,
+@@ -103,6 +108,19 @@ impl Md5Context {
+ mod tests {
+     use super::*;
+ 
++    // From where the context starts, `h` lies on a 16-byte boundary on
++    // 64-bit targets, and so does the buffer: `digest::Context` relies on it.
++    #[cfg(target_pointer_width = "64")]
++    #[test]
++    fn layout() {
++        fn offset<T>(base: &T, field: *const u8) -> usize {
++            field as usize - core::ptr::from_ref(base) as usize
++        }
++        let c = Md5Context::new();
++        assert_eq!(offset(&c, c.state.h.as_ptr().cast()), 0);
++        assert_eq!(offset(&c, c.blockwise.buffered().as_ptr()) % 16, 0);
++    }
++
+     // The bit length overflows a 32-bit usize at 512 MiB, and the byte count
+     // at 4 GiB.
+     #[test]
+diff --git a/rind/src/mid/sha1.rs b/rind/src/mid/sha1.rs
+index b15a7d721..b7481eccb 100644
+--- a/rind/src/mid/sha1.rs
++++ b/rind/src/mid/sha1.rs
+@@ -12,7 +12,9 @@ use crate::low::{Blockwise, Entry, UpdateBlocks};
+ ///
+ /// Finishing needs no buffer, so a one-shot hash, or HMAC from its keyed
+ /// states, works on this alone.
++// `h` first: see `Sha1Context`.
+ #[derive(Clone, Copy)]
++#[repr(C)]
+ pub(crate) struct Sha1State {
+     h: [u32; 5],
+     // u64 so 32-bit targets can hash past 4 GiB.
+@@ -81,7 +83,15 @@ impl UpdateBlocks for Sha1State {
+ }
+ 
+ /// A context for incremental computation of SHA1.
++// In this order, `h`, the counter, then the buffer, as `Sha256Context` is:
++// placed on a 16-byte boundary, as `digest::Context` places it on 64-bit
++// targets, the context holds `h` on one too, so the SHA extensions' 16-byte
++// load of it takes its bytes from the one store that wrote them. Left to
++// Rust's layout, `h` sat 8 bytes in, and that load spanned two of the stores
++// that build a fresh context: on Zen 4 a 64-byte `digest::Context` hash took
++// 65 ns rather than 42. (`h` is 20 bytes, so the buffer starts 40 bytes in.)
+ #[derive(Clone, Copy)]
++#[repr(C)]
+ pub(crate) struct Sha1Context {
+     state: Sha1State,
+     blockwise: Blockwise<{ Self::BLOCK_SZ }>,
+@@ -124,6 +134,18 @@ impl Sha1Context {
+ mod tests {
+     use super::*;
+ 
++    // From where the context starts, `h` lies on a 16-byte boundary on
++    // 64-bit targets: `digest::Context` relies on it.
++    #[cfg(target_pointer_width = "64")]
++    #[test]
++    fn layout() {
++        fn offset<T>(base: &T, field: *const u8) -> usize {
++            field as usize - core::ptr::from_ref(base) as usize
++        }
++        let c = Sha1Context::new();
++        assert_eq!(offset(&c, c.state.h.as_ptr().cast()), 0);
++    }
++
+     // The bit length overflows a 32-bit usize at 512 MiB, and the byte count
+     // at 4 GiB.
+     #[test]
