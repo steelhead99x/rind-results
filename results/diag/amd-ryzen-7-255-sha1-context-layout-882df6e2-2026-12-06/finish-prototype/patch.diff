@@ -1,0 +1,120 @@
+diff --git a/rind/src/low/mod.rs b/rind/src/low/mod.rs
+index 5eac573cf..f8371042e 100644
+--- a/rind/src/low/mod.rs
++++ b/rind/src/low/mod.rs
+@@ -616,7 +616,7 @@ cfg_if::cfg_if! {
+         pub(crate) use x86_64::adx_mux::p521_jdouble;
+         pub(crate) use x86_64::adx_mux::p521_jmixadd;
+         pub(crate) use x86_64::adx_mux::p521_jscalarmul;
+-        pub(crate) use x86_64::sha1_mux::{sha1_compress_blocks, sha1_compress_padded};
++        pub(crate) use x86_64::sha1_mux::{sha1_compress_blocks, sha1_compress_padded, sha1_finish};
+         pub(crate) use x86_64::sha256_mux::{sha256_compress_blocks, sha256_finish};
+         #[cfg(feature = "slh-dsa")]
+         pub(crate) use x86_64::sha256x8::sha256_finish_x8;
+diff --git a/rind/src/low/x86_64/sha1.rs b/rind/src/low/x86_64/sha1.rs
+index 860cd7355..2e1ada69d 100644
+--- a/rind/src/low/x86_64/sha1.rs
++++ b/rind/src/low/x86_64/sha1.rs
+@@ -28,6 +28,41 @@ pub(in crate::low) fn sha1_compress_padded_shaext(
+     unsafe { sha1_finish(state, message, length) }
+ }
+ 
++/// PROTOTYPE: the digest of `state` followed by `message`, padded and closed
++/// by `length`, encoded from the registers.
++pub(in crate::low) fn sha1_finish_digest_shaext(
++    state: &[u32; 5],
++    message: &[u8],
++    length: [u8; 8],
++    _token: super::cpu::HaveSha1,
++) -> [u8; 20] {
++    // SAFETY: `_token` proves the caller checked the `sha`, `ssse3`, and
++    // `sse4.1` features
++    unsafe { sha1_finish_digest(state, message, length) }
++}
++
++#[target_feature(enable = "sha,sse2,ssse3,sse4.1")]
++fn sha1_finish_digest(state: &[u32; 5], message: &[u8], length: [u8; 8]) -> [u8; 20] {
++    let mut abcde = load_state(state);
++    let (blocks, tail) = message.as_chunks::<64>();
++    for block in blocks {
++        compress_block(&mut abcde, load_block(block));
++    }
++    let (last, next) = super::sha_tail::padded_tail(tail, length);
++    compress_block(&mut abcde, last);
++    if let Some(next) = next {
++        compress_block(&mut abcde, next);
++    }
++    let (abcd, e) = abcde;
++    // A is the top lane: reversing all 16 bytes gives A, B, C, D big-endian.
++    let byte_reverse = _mm_set_epi64x(0x0001020304050607, 0x08090a0b0c0d0e0f);
++    let mut r = [0u8; 20];
++    // SAFETY: `r` is 20 bytes, so the first 16 are writable
++    unsafe { _mm_storeu_si128(r.as_mut_ptr().cast(), _mm_shuffle_epi8(abcd, byte_reverse)) };
++    r[16..].copy_from_slice(&(_mm_extract_epi32::<3>(e) as u32).to_be_bytes());
++    r
++}
++
+ /// Four rounds: `$e` gains the next message words, `$e_next` saves `$abcd`
+ /// to seed the following four.
+ macro_rules! rounds4 {
+diff --git a/rind/src/low/x86_64/sha1_mux.rs b/rind/src/low/x86_64/sha1_mux.rs
+index 5a7164019..285e7baa6 100644
+--- a/rind/src/low/x86_64/sha1_mux.rs
++++ b/rind/src/low/x86_64/sha1_mux.rs
+@@ -46,6 +46,21 @@ pub(crate) fn sha1_compress_padded(state: &mut [u32; 5], message: &[u8], length:
+     }
+ }
+ 
++/// PROTOTYPE: the digest of `state` followed by `message`, padded and closed by `length`.
++#[inline(never)]
++pub(crate) fn sha1_finish(state: &[u32; 5], message: &[u8], length: [u8; 8]) -> [u8; 20] {
++    if let Path::Shaext(token) = path() {
++        return x86_64::sha1::sha1_finish_digest_shaext(state, message, length, token);
++    }
++    let mut h = *state;
++    sha1_compress_padded(&mut h, message, length);
++    let mut r = [0u8; 20];
++    for (i, word) in h.iter().enumerate() {
++        r[i * 4..(i + 1) * 4].copy_from_slice(&word.to_be_bytes());
++    }
++    r
++}
++
+ /// The routine this CPU runs: a few tests of the features `cpu` read once.
+ #[inline]
+ fn path() -> Path {
+diff --git a/rind/src/mid/sha1.rs b/rind/src/mid/sha1.rs
+index b15a7d721..49a912e1d 100644
+--- a/rind/src/mid/sha1.rs
++++ b/rind/src/mid/sha1.rs
+@@ -51,17 +51,21 @@ impl Sha1State {
+         // Copies `h` alone: copying the whole state can leave it straddling
+         // two stores, which the SHA extensions' 16-byte load of it then
+         // waits on instead of forwarding.
+-        let mut h = self.h;
+         Entry::assert_held();
+-        crate::low::sha1_compress_padded(&mut h, message, bits.to_be_bytes());
+-
+-        // Indexes rather than zipping `as_chunks_mut`, which Aeneas cannot
+-        // translate, so `proofs/` can prove the encoding.
+-        let mut r = [0u8; Sha1Context::OUTPUT_SZ];
+-        for (i, word) in h.iter().enumerate() {
+-            r[i * 4..(i + 1) * 4].copy_from_slice(&word.to_be_bytes());
++        #[cfg(target_arch = "x86_64")]
++        {
++            crate::low::sha1_finish(&self.h, message, bits.to_be_bytes())
++        }
++        #[cfg(not(target_arch = "x86_64"))]
++        {
++            let mut h = self.h;
++            crate::low::sha1_compress_padded(&mut h, message, bits.to_be_bytes());
++            let mut r = [0u8; Sha1Context::OUTPUT_SZ];
++            for (i, word) in h.iter().enumerate() {
++                r[i * 4..(i + 1) * 4].copy_from_slice(&word.to_be_bytes());
++            }
++            r
+         }
+-        r
+     }
+ }
+ 
