@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT-0 -->
 # ESP32-S3 poly1305-32 A/B at kixel-ai/rind#1572 (2026-12-09)
 
-A rerun of the [2026-11-12 set](../README.md) on the head of
+A rerun of the [2026-11-12 set](../diag/poly1305-32/README.md) on the head of
 [kixel-ai/rind#1572](https://github.com/kixel-ai/rind/pull/1572), which ports
 the 26-bit Poly1305 upstream. It settles that PR's `## Waiting` item for
 steelhead99x, option A: five interleaved rounds at the head.
@@ -132,7 +132,7 @@ Against 2026-11-12:
 ESP_DEPS=... LIBCLANG_PATH=... harness/build.sh base <rind at 5372e5fbc>
 ESP_DEPS=... LIBCLANG_PATH=... harness/build.sh pr <rind at 40532c4f7>
 XTASK=<rind-results>/target/release/xtask ESPFLASH=espflash PORT=<port> harness/rounds.sh
-python3 harness/analyze.py raw ../README.md > table.md
+python3 harness/analyze.py raw ../diag/poly1305-32/README.md > table.md
 ```
 
 ## Raw logs
