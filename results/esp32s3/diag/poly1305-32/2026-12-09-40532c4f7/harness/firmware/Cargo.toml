@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT-0
+[package]
+name = "rind-poly1305-esp32s3"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0 OR ISC OR MIT-0"
+publish = false
+description = "rind's ChaCha20-Poly1305 and XChaCha20-Poly1305 rows on the ESP32-S3, timed with rind-hardware's criterion-esp shim"
+
+[[bin]]
+name = "rind-poly1305-esp32s3"
+harness = false
+
+# As rind-hardware's esp32/Cargo.toml, the profile of the 2026-11-12 table.
+[profile.release]
+opt-level = 3
+lto = false
+codegen-units = 16
+debug = true
+panic = "abort"
+
+# The esp LLVM aborts on libcrux-hacl-rs at opt-level 3 (rind's UPSTREAM.md);
+# rind-hardware builds it at 2, as the 2026-11-12 table did.
+[profile.release.package.libcrux-hacl-rs]
+opt-level = 2
+
+[dependencies]
+esp-idf-svc = { version = "0.53", default-features = false, features = ["std", "binstart", "native"] }
+criterion = { package = "rind-bench-criterion-esp", path = "../criterion-esp" }
+rind = { path = "@RIND@/rind" }
+# A control whose code is the same in both images, and the cross-check.
+chacha20poly1305 = "0.11"
+
+[build-dependencies]
+embuild = "0.33"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(espidf_time64)'] }
+
+[workspace]
