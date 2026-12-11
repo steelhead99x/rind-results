@@ -1,0 +1,43 @@
+{
+ "host": "jetson-orin",
+ "title": "Jetson Orin Nano (Cortex-A78AE) P-256 control for fork #141, 2026-12-11",
+ "commit": "0bf486bcbdea12971cf8934474ad119a084f86fa",
+ "control": "main",
+ "candidate": "head",
+ "cpu": {
+  "model": "NVIDIA Jetson Orin Nano Engineering Reference Developer Kit Super (6x Cortex-A78AE, MIDR 0x410fd421), schedutil governor, clock not held (no root on this board)",
+  "arch": "aarch64",
+  "logical_cpus": 6
+ },
+ "os": "Ubuntu 24.04.5 LTS, L4T R39.2.1, Linux 6.8.12-1021-tegra",
+ "toolchain": {
+  "rustc": "rustc 1.98.1 (48a229cea 2026-09-01), aarch64-unknown-linux-gnu, release, lto thin, codegen-units 1, crates vendored offline"
+ },
+ "harness": "tools/p256-pi-ab (in this tree): aws-lc-rs 1.19 (non-fips) and rind's public API in one process, release profile with lto thin and codegen-units 1. Each operation runs alternating batches of rind and aws-lc-rs (31 batches of 500 calls; 125 for ECDH and verify), and a run's value is the median batch time per call. p256-keygen is key generation plus public-key encoding; p256-ecdh is key generation plus agreement against a fixed peer; p256-ecdsa-keygen generates an ECDSA key; sign and verify use a fixed key and message.",
+ "started": "2026-12-11",
+ "finished": "2026-12-11",
+ "order": "main and head alternate within each round, the order rotated each round (main first in odd rounds)",
+ "pinning": "taskset -c 3, after a 10 s busy-loop warm-up on that core; scaling_cur_freq read before and after each run (no throttle reading on this board)",
+ "note": "Control of an interleaved A/B: each run is one round of the harness on fork main 0bf486bcb. Every round of both builds is in ab.json.",
+ "intro": "A control for steelhead99x/rind#141 on a core it does not select: #141 keeps verified-garbage's routines here, so head should time as main does. The tables below are the control build (fork main); [ab.md](ab.md) has both builds, and [NOTES.md](NOTES.md) the method and the result.",
+ "facts": [
+  "CPU: NVIDIA Jetson Orin Nano Engineering Reference Developer Kit Super (6x Cortex-A78AE, MIDR 0x410fd421), schedutil governor, clock not held (no root on this board)",
+  "OS: Ubuntu 24.04.5 LTS, L4T R39.2.1, Linux 6.8.12-1021-tegra",
+  "Toolchain: rustc 1.98.1 (48a229cea 2026-09-01), aarch64-unknown-linux-gnu, release, lto thin, codegen-units 1, crates vendored offline",
+  "Control `main`: fork main 0bf486bcbdea12971cf8934474ad119a084f86fa",
+  "Candidate `head`: #141 head 102e8f75d merged with fork main e95c4e6e6 (4a0ae8515)",
+  "Runs: 9 rounds of each build"
+ ],
+ "variants": {
+  "main": {
+   "rind_commit": "0bf486bcbdea12971cf8934474ad119a084f86fa",
+   "what": "fork main 0bf486bcb: verified-garbage's P-256 key generation, ECDH and signing"
+  },
+  "head": {
+   "rind_commit": "4a0ae85151c0081a3ff85469423f66778879081d",
+   "what": "#141 head 102e8f75d merged with fork main e95c4e6e6 (4a0ae8515)"
+  }
+ },
+ "pr": "https://github.com/steelhead99x/rind/pull/141",
+ "merged_as": "6ec8ab4ee86d8d7c54609850df578e72ae08b34d"
+}

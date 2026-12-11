@@ -1,0 +1,89 @@
+{
+ "schema": 1,
+ "host": "pi4b-bench",
+ "commit": "0bf486bcbdea12971cf8934474ad119a084f86fa",
+ "fork_commit": "0bf486bcbdea12971cf8934474ad119a084f86fa",
+ "cpu": {
+  "model": "Raspberry Pi 4 Model B Rev 1.5 (BCM2711, 4x Cortex-A72, MIDR part 0xd08), ondemand governor at 1.8 GHz in every run",
+  "arch": "aarch64",
+  "logical_cpus": 4
+ },
+ "os": "Debian GNU/Linux 13 (trixie), Linux 6.18.50+rpt-rpi-v8",
+ "toolchain": {
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09), aarch64-unknown-linux-gnu, release, lto thin, codegen-units 1"
+ },
+ "harness": "tools/p256-pi-ab (in this tree): aws-lc-rs 1.19 (non-fips) and rind's public API in one process, release profile with lto thin and codegen-units 1. Each operation runs alternating batches of rind and aws-lc-rs (31 batches of 500 calls; 125 for ECDH and verify), and a run's value is the median batch time per call. p256-keygen is key generation plus public-key encoding; p256-ecdh is key generation plus agreement against a fixed peer; p256-ecdsa-keygen generates an ECDSA key; sign and verify use a fixed key and message.",
+ "status": "ok",
+ "run": 7,
+ "variant": "main",
+ "clock_khz": {
+  "before": 1800000,
+  "after": 1800000
+ },
+ "throttled": {
+  "before": "0x0",
+  "after": "0x0"
+ },
+ "results": [
+  {
+   "operation": "p256-keygen/{lib}",
+   "library": "rind",
+   "id": "p256-keygen/rind",
+   "ns": 44318.0
+  },
+  {
+   "operation": "p256-keygen/{lib}",
+   "library": "aws-lc-rs",
+   "id": "p256-keygen/aws-lc-rs",
+   "ns": 52322.8
+  },
+  {
+   "operation": "p256-ecdsa-keygen/{lib}",
+   "library": "rind",
+   "id": "p256-ecdsa-keygen/rind",
+   "ns": 46094.1
+  },
+  {
+   "operation": "p256-ecdsa-keygen/{lib}",
+   "library": "aws-lc-rs",
+   "id": "p256-ecdsa-keygen/aws-lc-rs",
+   "ns": 52466.4
+  },
+  {
+   "operation": "p256-ecdh/{lib}",
+   "library": "rind",
+   "id": "p256-ecdh/rind",
+   "ns": 258810.9
+  },
+  {
+   "operation": "p256-ecdh/{lib}",
+   "library": "aws-lc-rs",
+   "id": "p256-ecdh/aws-lc-rs",
+   "ns": 248974.1
+  },
+  {
+   "operation": "p256-ecdsa-sign/{lib}",
+   "library": "rind",
+   "id": "p256-ecdsa-sign/rind",
+   "ns": 65856.9
+  },
+  {
+   "operation": "p256-ecdsa-sign/{lib}",
+   "library": "aws-lc-rs",
+   "id": "p256-ecdsa-sign/aws-lc-rs",
+   "ns": 84595.9
+  },
+  {
+   "operation": "p256-ecdsa-verify/{lib}",
+   "library": "rind",
+   "id": "p256-ecdsa-verify/rind",
+   "ns": 220705.2
+  },
+  {
+   "operation": "p256-ecdsa-verify/{lib}",
+   "library": "aws-lc-rs",
+   "id": "p256-ecdsa-verify/aws-lc-rs",
+   "ns": 247460.6
+  }
+ ]
+}

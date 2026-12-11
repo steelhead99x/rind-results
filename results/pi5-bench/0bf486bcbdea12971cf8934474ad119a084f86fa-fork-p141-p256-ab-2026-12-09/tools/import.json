@@ -1,0 +1,43 @@
+{
+ "host": "pi5-bench",
+ "title": "Pi 5 (Cortex-A76) P-256 A/B for fork #141, 2026-12-09",
+ "commit": "0bf486bcbdea12971cf8934474ad119a084f86fa",
+ "control": "main",
+ "candidate": "head",
+ "cpu": {
+  "model": "Raspberry Pi 5 Model B Rev 1.1 (BCM2712, 4x Cortex-A76, MIDR part 0xd0b), performance governor at 2.4 GHz",
+  "arch": "aarch64",
+  "logical_cpus": 4
+ },
+ "os": "Debian GNU/Linux 13 (trixie), Linux 6.18.65+rpt-rpi-v8 (kernel8, 4 KiB pages)",
+ "toolchain": {
+  "rustc": "rustc 1.98.1 (48a229cea 2026-09-01), aarch64-unknown-linux-gnu, release, lto thin, codegen-units 1"
+ },
+ "harness": "tools/p256-pi-ab (in this tree): aws-lc-rs 1.19 (non-fips) and rind's public API in one process, release profile with lto thin and codegen-units 1. Each operation runs alternating batches of rind and aws-lc-rs (31 batches of 500 calls; 125 for ECDH and verify), and a run's value is the median batch time per call. p256-keygen is key generation plus public-key encoding; p256-ecdh is key generation plus agreement against a fixed peer; p256-ecdsa-keygen generates an ECDSA key; sign and verify use a fixed key and message.",
+ "started": "2026-12-09T17:01:37Z",
+ "finished": "2026-12-09T17:06:14Z",
+ "order": "main and head alternate within each round, the order rotated each round (main first in odd rounds)",
+ "pinning": "taskset -c 2, after a 10 s busy-loop warm-up on that core; scaling_cur_freq and vcgencmd get_throttled read before and after each run",
+ "note": "Control of an interleaved A/B: each run is one round of the harness on fork main 0bf486bcb. Every round of both builds is in ab.json.",
+ "intro": "Interleaved rounds of fork main against steelhead99x/rind#141 on one pinned core. The tables below are the control build (fork main); [ab.md](ab.md) has both builds, and [NOTES.md](NOTES.md) the method and the result.",
+ "facts": [
+  "CPU: Raspberry Pi 5 Model B Rev 1.1 (BCM2712, 4x Cortex-A76, MIDR part 0xd0b), performance governor at 2.4 GHz",
+  "OS: Debian GNU/Linux 13 (trixie), Linux 6.18.65+rpt-rpi-v8 (kernel8, 4 KiB pages)",
+  "Toolchain: rustc 1.98.1 (48a229cea 2026-09-01), aarch64-unknown-linux-gnu, release, lto thin, codegen-units 1",
+  "Control `main`: fork main 0bf486bcbdea12971cf8934474ad119a084f86fa",
+  "Candidate `head`: #141 head 27929c3be merged with fork main 0bf486bcb (01ad3956f)",
+  "Runs: 9 rounds of each build"
+ ],
+ "variants": {
+  "main": {
+   "rind_commit": "0bf486bcbdea12971cf8934474ad119a084f86fa",
+   "what": "fork main 0bf486bcb: verified-garbage's P-256 key generation, ECDH and signing"
+  },
+  "head": {
+   "rind_commit": "01ad3956f18aa26e358a7d74749a85b5d1f8144e",
+   "what": "#141 head 27929c3be merged with fork main 0bf486bcb (01ad3956f)"
+  }
+ },
+ "pr": "https://github.com/steelhead99x/rind/pull/141",
+ "merged_as": "6ec8ab4ee86d8d7c54609850df578e72ae08b34d"
+}
