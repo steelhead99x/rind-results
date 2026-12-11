@@ -1,0 +1,16 @@
+[package]
+name = "p256-pi-ab"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+rind = { path = "RIND_PATH" }
+aws-lc-rs = { version = "1.19", features = ["non-fips"], default-features = false }
+
+[profile.release]
+debug = false
+codegen-units = 1
+lto = "thin"
+
+[workspace]
