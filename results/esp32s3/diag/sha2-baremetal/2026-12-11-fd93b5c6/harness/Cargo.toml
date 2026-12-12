@@ -1,0 +1,25 @@
+[package]
+name = "rind-sha2-esp32s3"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+esp-hal = { version = "=1.0.0", features = ["esp32s3"] }
+esp-println = { version = ">=0.14", features = ["esp32s3"] }
+esp-alloc = { version = ">=0.8", features = ["esp32s3"] }
+esp-bootloader-esp-idf = { version = ">=0.2", features = ["esp32s3"] }
+rind = { path = "../esp32-sha2-rind/rind", default-features = false }
+getrandom = "0.4"
+
+[profile.release]
+opt-level = 3
+lto = false
+codegen-units = 16
+debug = true
+
+[profile.release.package.libcrux-hacl-rs]
+opt-level = "s"
+
+[workspace]
+

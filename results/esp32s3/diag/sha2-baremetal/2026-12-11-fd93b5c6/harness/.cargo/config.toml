@@ -1,0 +1,8 @@
+[build]
+target = "xtensa-esp32s3-none-elf"
+
+[target.xtensa-esp32s3-none-elf]
+rustflags = ["-C", "target-feature=+loop", "-C", "link-arg=-nostartfiles", "-C", "link-arg=-Wl,-Tlinkall.x", "--cfg", 'getrandom_backend="custom"']
+
+[unstable]
+build-std = ["core", "alloc"]
